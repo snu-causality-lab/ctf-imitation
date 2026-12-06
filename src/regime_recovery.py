@@ -49,6 +49,21 @@ def validate_distribution(
     return {row: mass / total for row, mass in out.items()}
 
 
+def validate_support(
+    distribution: Distribution,
+    var_order: Sequence[str],
+    domains: Mapping[str, Sequence[Any]],
+) -> None:
+    """Reject positive mass on a value outside its declared domain."""
+    order = tuple(var_order)
+    allowed = [tuple(domains[v]) for v in order]
+    for row, mass in distribution.items():
+        if mass > 0 and any(value not in values for value, values in zip(row, allowed)):
+            raise ValueError(
+                f"Row {tuple(row)!r} has positive mass outside the declared domains"
+            )
+
+
 def distribution_distance(
     left: Distribution,
     right: Distribution,
@@ -93,6 +108,7 @@ def edge_g_formula_distribution(
             "Generic edge g-formula requires a Markovian DAG without bidirected edges"
         )
     natural = validate_distribution(p_natural, order)
+    validate_support(natural, order, domains)
     index = {v: i for i, v in enumerate(order)}
 
     normalized_values = {tuple(edge): value for edge, value in edge_values.items()}
@@ -170,8 +186,9 @@ def recover_edge_values_markovian(
     """Match laws on expert-executable assignments, or on their domain outer set."""
     order = tuple(var_order)
     edges = frozenset(edge_set)
-    validate_distribution(p_natural, order)
+    validate_support(validate_distribution(p_natural, order), order, domains)
     observed_regime = validate_distribution(p_regime, order)
+    validate_support(observed_regime, order, domains)
     candidates: List[Dict[str, Any]] = []
     compatible: List[Dict[Edge, Any]] = []
     unsupported = []
@@ -223,6 +240,7 @@ def population_distribution_from_scm(
 
 __all__ = [
     "validate_distribution",
+    "validate_support",
     "distribution_distance",
     "edge_g_formula_distribution",
     "candidate_edge_value_assignments",

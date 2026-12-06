@@ -32,6 +32,17 @@ class UntestableCIError(ValueError):
     """A required sample CI statement has no usable degrees of freedom."""
 
 
+class UnresolvedCIError(UntestableCIError):
+    """A population CI statement cannot be decided at the given tolerances.
+
+    In some cell the two sides of the CI equality differ by more than the
+    relative tolerance, while their difference stays within the absolute
+    tolerance.  A dependence carried by a value of very small probability
+    has this form.  Callers must abstain, as they do for an untestable
+    sample statement.
+    """
+
+
 def diagnose_or_abstain(*args, **kwargs):
     """Sample-caller boundary: unknown CI is neither dependence nor empty K."""
     try:
@@ -469,12 +480,27 @@ def oracle_from_distribution(
     var_order: Iterable[str],
     domains: Optional[Mapping[str, Tuple]] = None,
     atol: float = 1e-10,
+    rtol: float = 1e-9,
 ) -> RegimeOracle:
-    """Build an exact discrete CI oracle from a population joint law.
+    """Build a discrete CI oracle from a population joint law.
 
     Unlike :func:`oracle_from_regime_graph`, this constructor does not receive
     the true modified edge set.  It is therefore the appropriate oracle for
     population end-to-end experiments based on observed regime data.
+
+    For every stratum ``s`` of positive mass and every cell ``(c, d)``, the
+    oracle compares ``P(c,d,s) P(s)`` with ``P(c,s) P(d,s)``.  A difference
+    above ``atol`` in any cell is dependence.  Otherwise the statement is
+    independence only if the two sides of every cell also agree to within
+    the fraction ``rtol`` of the larger side.  A cell that passes the
+    absolute comparison and fails the relative one is undecided, and the
+    oracle raises :class:`UnresolvedCIError`.  With the absolute comparison
+    alone, a strong dependence on a value of probability near ``atol`` would
+    be reported as independence.
+
+    The answers are therefore exact only up to these two tolerances.  Masses
+    must be accurate to well below ``rtol`` in relative terms; a mass that is
+    zero in the population must be given as zero.
     """
     order = tuple(var_order)
     if len(set(order)) != len(order):
@@ -496,6 +522,11 @@ def oracle_from_distribution(
         }
     else:
         domain_map = {v: tuple(domains[v]) for v in order}
+        for row, mass in joint.items():
+            if mass > 0 and any(row[index[v]] not in domain_map[v] for v in order):
+                raise ValueError(
+                    f"Row {row!r} has positive mass outside the declared domains"
+                )
 
     def oracle(C: str, D: str, S: FrozenSet[str]) -> bool:
         if C == D or C in S or D in S:
@@ -523,19 +554,32 @@ def oracle_from_distribution(
 
         s_domains = [domain_map[v] for v in S_order]
         strata = product(*s_domains) if S_order else [()]
+        undecided = None
         for s_val in strata:
-            ps = p_s.get(tuple(s_val), 0.0)
-            if ps <= atol:
+            s_key = tuple(s_val)
+            ps = p_s.get(s_key, 0.0)
+            if ps <= 0.0:
                 continue
             for c_val in domain_map[C]:
                 for d_val in domain_map[D]:
-                    lhs = p_cds.get((c_val, d_val, tuple(s_val)), 0.0) * ps
+                    lhs = p_cds.get((c_val, d_val, s_key), 0.0) * ps
                     rhs = (
-                        p_cs.get((c_val, tuple(s_val)), 0.0)
-                        * p_ds.get((d_val, tuple(s_val)), 0.0)
+                        p_cs.get((c_val, s_key), 0.0)
+                        * p_ds.get((d_val, s_key), 0.0)
                     )
-                    if abs(lhs - rhs) > atol:
+                    gap = abs(lhs - rhs)
+                    if gap > atol:
                         return False
+                    if undecided is None and gap > rtol * max(lhs, rhs):
+                        undecided = (c_val, d_val, s_key, lhs, rhs)
+        if undecided is not None:
+            c_val, d_val, s_key, lhs, rhs = undecided
+            raise UnresolvedCIError(
+                f"Unresolved CI: {C} _||_ {D} | {sorted(S)}. At {C}={c_val!r}, "
+                f"{D}={d_val!r}, stratum {s_key!r} the two sides are {lhs:.6g} "
+                f"and {rhs:.6g}: within atol={atol:g} but not within "
+                f"rtol={rtol:g}"
+            )
         return True
 
     return oracle
@@ -664,5 +708,6 @@ __all__ = [
     "pairwise_interferes", "build_interference_graph",
     "connected_components", "resolve_component",
     "diagnose", "oracle_from_regime_graph", "oracle_from_distribution",
-    "oracle_from_samples", "UntestableCIError", "diagnose_or_abstain",
+    "oracle_from_samples", "UntestableCIError", "UnresolvedCIError",
+    "diagnose_or_abstain",
 ]

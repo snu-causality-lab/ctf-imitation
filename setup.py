@@ -25,7 +25,7 @@ setup(
         "utils",
     ],
     install_requires=[
-        "numpy>=1.23",
+        "numpy>=1.23,<2.5",
         "scipy>=1.10",
         "networkx>=2.8",
         "matplotlib>=3.7",

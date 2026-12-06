@@ -1,0 +1,22 @@
+# Locked environment of the public release (Python 3.13.13 on arm64 macOS).
+# Install with: python -m pip install -r requirements-lock-py313.txt
+# NumPy stays below 2.5: from 2.5 on, the multinomial sampler returns other draws for
+# some seeds, and a few stored finite-sample trials are no longer regenerated.
+# requirements-lock.txt holds the Python 3.9.10 environment of the experiments in the paper.
+cloudpickle==3.1.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+joblib==1.6.0
+kiwisolver==1.5.1
+lark-parser==0.12.0
+matplotlib==3.11.2
+networkx==3.7
+numpy==2.4.6
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+scipy==1.18.1
+tqdm==4.70.1
+tzdata==2026.6

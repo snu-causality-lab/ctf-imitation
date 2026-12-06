@@ -2,7 +2,9 @@
 # Install with:  python3 -m pip install -r requirements.txt
 
 # Core
-numpy>=1.23
+# NumPy 2.5 changed the draws of the multinomial sampler for some seeds, so a
+# few stored finite-sample trials are regenerated only below 2.5 (see README).
+numpy>=1.23,<2.5
 scipy>=1.10
 networkx>=2.8
 matplotlib>=3.7

@@ -40,6 +40,30 @@
       "blinded_driving_replay_eligible_ties": 0,
       "blinded_driving_aggregate_rows": 10,
       "hand_tabulated_joint_laws": 3
+    },
+    "release": {
+      "unit_tests": 57,
+      "reproduction_commands": 26,
+      "environments": [
+        {
+          "python": "3.9.10",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1",
+          "networkx": "3.2.1",
+          "platform": "arm64 macOS",
+          "lock": "requirements-lock.txt"
+        },
+        {
+          "python": "3.13.13",
+          "numpy": "2.4.6",
+          "scipy": "1.18.1",
+          "networkx": "3.7",
+          "platform": "arm64 macOS",
+          "lock": "requirements-lock-py313.txt"
+        }
+      ],
+      "regenerated_trials_differing_from_stored_records": 0,
+      "numpy_2_5_5_trials_differing_from_stored_records": 27
     }
   }
 }

@@ -7,7 +7,9 @@ from pathlib import Path
 import sys
 
 EXPERIMENTS = Path(__file__).resolve().parents[1]
-ROOT = EXPERIMENTS.parent
+# A rerun writes here; the stored records stay as the reference to compare with.
+DEFAULT_OUTPUT = EXPERIMENTS / "outputs" / "deployment_sensitivity.csv"
+REFERENCE = EXPERIMENTS.parent / "rebuttal_results" / "deployment_sensitivity.csv"
 sys.path.insert(0, str(EXPERIMENTS))
 
 from module2_driving import (
@@ -106,8 +108,11 @@ def evaluate():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path,
-                        default=ROOT / "rebuttal_results" / "deployment_sensitivity.csv")
+    parser.add_argument(
+        "--output", type=Path, default=DEFAULT_OUTPUT,
+        help="CSV to write (default: %(default)s); compare it with the "
+             "stored rebuttal_results/deployment_sensitivity.csv",
+    )
     target = parser.parse_args().output
     result = evaluate()
     target.parent.mkdir(exist_ok=True, parents=True)

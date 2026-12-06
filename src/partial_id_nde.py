@@ -19,6 +19,7 @@ c-components and is generally only an outer relaxation.
 from __future__ import annotations
 
 from itertools import product
+from math import isfinite
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -35,6 +36,10 @@ def _bow_states() -> np.ndarray:
 
 def _coerce_p_xw(p_xw: Mapping[Tuple[int, int], float]) -> Dict[Tuple[int, int], float]:
     out = {(x, w): float(p_xw.get((x, w), 0.0)) for x, w in product((0, 1), repeat=2)}
+    if any(not isfinite(float(mass)) for mass in p_xw.values()):
+        raise ValueError("P(X,W) contains a non-finite mass")
+    if any(float(mass) != 0.0 and tuple(key) not in out for key, mass in p_xw.items()):
+        raise ValueError("P(X,W) has mass outside the binary domain")
     if any(v < -1e-12 for v in out.values()):
         raise ValueError("P(X,W) contains negative mass")
     total = sum(out.values())

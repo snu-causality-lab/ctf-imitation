@@ -7,6 +7,7 @@ from model import CausalDiagram
 from diagnostic import (
     Edge,
     FeasibleEdgeSet,
+    UnresolvedCIError,
     diagnose,
     oracle_from_distribution,
 )
@@ -42,6 +43,13 @@ def recover_exact_regime_and_policy(
     have distinct outcomes. A custom C2 scorer should return the complete
     list in ``compatible_values`` and any unknowns in ``unsupported_values``.
     A legacy scorer reporting only a singleton can still certify that value.
+
+    C1 reads conditional independence from ``p_regime`` at the absolute
+    tolerance ``ci_atol`` and the relative tolerance of
+    :func:`diagnostic.oracle_from_distribution`. If some statement cannot be
+    decided at these tolerances, the routine returns ``c1_unresolved`` and
+    runs no later stage. ``success`` therefore refers to these tolerances
+    and to the tolerance of the C2 scorer, not to exact arithmetic.
 
     ``feasible_edge_set`` and ``feasible_regime`` are capability inputs,
     not quantities learned from the CI oracle. If ``feasible_edge_set`` is
@@ -80,13 +88,17 @@ def recover_exact_regime_and_policy(
         domains=domains,
         atol=ci_atol,
     )
-    c1 = diagnose(
-        G,
-        order,
-        candidate_edges,
-        regime_oracle,
-        feasible_edge_set=feasible_edge_set,
-    )
+    try:
+        c1 = diagnose(
+            G,
+            order,
+            candidate_edges,
+            regime_oracle,
+            feasible_edge_set=feasible_edge_set,
+        )
+    except UnresolvedCIError as error:
+        return {"status": "c1_unresolved", "error": str(error),
+                "c1": None, "c2": None, "policy": None, "Z": None}
     edge_hat = c1["E_hat"]
     if edge_hat is None:
         return {
