@@ -1,0 +1,35 @@
+{
+  "nodes": 10,
+  "observed_nodes": 2,
+  "repeats": 3,
+  "timeout_seconds": 3.0,
+  "oracle": "cut-chain endpoint independence",
+  "independent_reference": "all nonempty candidate subsets",
+  "scope": "exact-C1 enumeration cost under ambiguity, not a recovery-rate benchmark",
+  "results": [
+    {
+      "unresolved": 2,
+      "complete": 3,
+      "median_complete_seconds": 0.0018022391013801098,
+      "candidate_sets": 4
+    },
+    {
+      "unresolved": 4,
+      "complete": 3,
+      "median_complete_seconds": 0.005209167022258043,
+      "candidate_sets": 16
+    },
+    {
+      "unresolved": 6,
+      "complete": 3,
+      "median_complete_seconds": 0.014439444988965988,
+      "candidate_sets": 64
+    },
+    {
+      "unresolved": 8,
+      "complete": 3,
+      "median_complete_seconds": 0.045041153905913234,
+      "candidate_sets": 256
+    }
+  ]
+}

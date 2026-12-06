@@ -1,0 +1,189 @@
+Follow-up experiments with base seed 2026102701
+
+Working commands are in the archive README. The summaries and raw trial data
+are in rebuttal_results/followup. Each generator writes to experiments/outputs/followup.
+The recorded environment was arm64 macOS, Python 3.9.10, NumPy 2.0.2,
+SciPy 1.13.1, and NetworkX 3.2.1. Trial indices determine the random seeds.
+
+Validation and computational shortcuts
+--------------------------------------
+The numerical audit compares the following implementations.
+* G-squared statistics/effective degrees of freedom from count tables with the
+  original data-row implementation on 27 dense/sparse configurations.
+* Cached complete-signature C1 with unchanged diagnose() on 9 arbitrary samples
+  and 6 actual samples from the submitted synthetic SCMs.
+* Vectorized edge g-formula with the original implementation (9 candidates).
+* Estimated policy CPTs and exact reward-kernel scoring with original policy
+  construction/query routines, plus 8 identical complete driving sample draws.
+* Population regime-versus-policy reward preservation in all calibration cases.
+
+For small discrete SCMs, independently generated multinomial counts from the
+exact observed law replace materializing iid rows. This is distributionally
+identical for these count-based estimators. The estimator receives counts only,
+not the population law. Population laws are used to simulate and score.
+Cached C1 stores graph-derived candidate signatures only; neither target truth,
+expert values, nor rewards are provided to it. The original-algorithm runtime
+benchmark disables these shortcuts and executes unchanged diagnose().
+
+1. Finite-sample C1: run_existing.py --part ci
+------------------------------------------------
+Submitted Tele-op single, Tele-op multi, NDE no-bow SCMs; n=500/2000/10000;
+200 repeats per case and n (1,800 trials). The full pair/conditioning-set CI
+basis is used, with nominal Bonferroni alpha=.05/M. Actual population laws,
+not merely graph separation, determine null/alternative labels for error scoring.
+Report correct target recovery, incorrect singleton commits, abstention reasons,
+per-test Type-I/II errors, and any-Type-I error within a trial. Untestable df=0
+is separately recorded and propagates abstention. Statements within a trial
+are dependent: error-rate standard errors use trials as the sampling units.
+These are empirical errors on fixed SCMs, not uniform finite-sample guarantees.
+
+2. Driving and direct pi-backdoor: run_existing.py --part driving
+-----------------------------------------------------------------
+Unchanged 8-variable driving SCM; n=1000/5000/20000 per natural/expert law;
+200 repeats per condition. C1 uses the two submitted reduced tests at .025,
+C2 the original conditional TV selector, C3 pi(X|R,T) after selected replay.
+The direct comparator finds a pi-backdoor set in the NATURAL graph and learns
+its policy from the SAME expert sample; BC uses R,T,V,P. Analytic scoring uses
+the original true SCM. The two-test protocol is explicitly distinct from the
+complete-signature C1 study above.
+Primary outcome: deployment coverage AND conditional absolute expected-reward
+error. Also report the direct comparator on exactly the same deployed trials
+and the paired error difference. Never treat an abstention as zero reward error.
+An explicitly separate augmentation deploys the direct comparator on abstentions
+and has an unconditional reward error. This fallback is not the original method.
+The original population baseline script is also rerun on its small SCMs. Tele-op
+rows have expert reward equal to natural reward; do not claim strict separation
+or improvement over the baseline on those rows. In the strict-separation witness
+the direct pi-backdoor constructor abstains; that is not a numerical reward.
+
+3. Measurement noise
+--------------------
+Driving, n=5000/20000, independent bit-flip probability .01/.05/.10/.20 applied
+to all recorded variables in BOTH natural and expert datasets, 200 repeats each.
+The population noisy law is computed exactly before sampling counts. Both
+training-only corruption and the SAME noise on policy context measurements at
+deployment are scored. The physical intervention value and actual reward are
+not corrupted. Baselines receive the same training data and sensor protocol.
+Do not call rejection of a clean-graph CI a statistical Type-I error unless it
+is also a true CI under the noisy observed distribution; these null labels are
+checked from that distribution and recorded in the CSV.
+
+4. Active calibration: run_calibration.py
+-----------------------------------------
+Known E*=(X->W); observe O=(Z,X,W), with Y withheld from estimation. All parents
+of Y are observed, Y is unconfounded, no target enters Y, all candidates can be
+executed, and all observed cells have positive population support. Z satisfies
+the regime-modified pi-backdoor condition. Learn pi(X|Z) from expert counts.
+
+(a) Submitted Tele-op SCM: two executable values, 200 repeats at n=20/100/1000
+for EACH expert/candidate law (600 trials).
+(b) New explicitly specified positive Markovian example: binary Z,W,Y; X has
+three values. p(Z=1)=.6; p(X|Z=0)=(.6,.25,.15), p(X|Z=1)=(.2,.35,.45).
+p(W=1|Z=z,X=x)=.25+.1z+delta*1[x>0], delta=.05/.20/.50.
+p(Y=1|z,x,w)=.1+.1z+.15x+.3w. The expert injects 1 into X->W;
+injecting 2 produces exactly the same observed and reward laws. There are
+200 repeats per delta and n=20/100/1000 (1,800 trials). Other X mechanisms
+still receive actual X. This is value ambiguity within one SCM, not relabeling
+a hidden ground-truth answer as an estimated answer.
+
+Randomize physical candidate identifiers each trial. Select the smallest
+empirical full-observed-law TV, breaking exact empirical ties randomly.
+The selector has no reward or expert-value-label input. Record effect-equivalent
+selection separately from original-label recovery, population observed-law
+discrepancy, pre-policy and post-policy reward errors, and ties. The total
+intervention budget is candidates*n in addition to n expert observations.
+Empirical minimum distance is NOT exact population distribution matching and
+has no asserted finite-sample Prop.11 guarantee. Weak-separation failures are
+reported. The novel three-valued SCM is not presented as part of the submission.
+
+5. Incorrect supplied graphs: run_domains.py --part misspec
+-----------------------------------------------------------
+Submitted Tele-op data; same draws paired across six graph assumptions:
+correct, delete Z->W, delete Z->Y, delete X->Y, reverse Z->X, reverse W->Y.
+All supplied graphs remain acyclic and retain the target edge X->W.
+n=1000/5000/20000, 200 repeats each (3,600 trials).
+C1 uses the supplied graph. C2 is evaluated separately conditional on the
+correct target E*, using full-joint .5-cell smoothing and unique minimum TV.
+The fitted TV residual is retained even if the correct value is selected.
+C3 is also evaluated conditional on E*: available predecision variable Z is
+filtered through the assumed graph's nondescendant restriction; the policy
+constructed from the assumed graph is scored on the true SCM. A separate
+fixed-Z score isolates the value-selection error. These conditional stage
+scores are NOT end-to-end success rates or bootstrap-gated pipeline results.
+An incorrect graph may preserve C1/C2 but invalidate policy reward preservation.
+This is a targeted perturbation study of one SCM, not all model misspecification.
+
+6. Larger discrete domains: run_domains.py --part categorical
+-------------------------------------------------------------
+10 independently parameterized, fully observed 4-variable Markovian SCMs per
+domain size d=2/4/8; every variable has d states. Known ordered graph is the
+complete DAG on Z,X,W,Y. All CPT entries are positive; X and W have distinct
+cyclic categorical signatures, and Y has a nonconstant positive CPT. Complete
+generating details are in categorical_tables(). Expert injects d-1 into X->W.
+n=500/2000/10000; 20 repeats per SCM and n (1,800 trials).
+Report C1 separately from C2 conditional on true E*. C2 uses the existing
+full-joint estimator (.5 per cell) and a unique minimum-TV selector; no bootstrap
+gate is asserted. Policy scores are conditional on known E*, not the full C1
+pipeline, and use Y/(d-1) so rewards lie in [0,1]. Model-level standard errors
+are reported in addition to descriptive trial-level summaries. Domain sizes
+have different random SCMs; differences are not a controlled causal effect of
+cardinality alone. The increasing pseudo-count mass and sparse CI strata are
+part of the implemented estimator and are not tuned away after seeing failures.
+
+7. Discretized continuous data: run_domains.py --part continuous
+----------------------------------------------------------------
+Independent standard Gaussian noises; Z=Uz, X=.8Z+Ux, W=.7X+.4Z+Uw,
+Y=.5X+.8W+.3Z+Uy. Expert replaces X's input to W by 1; E_expert[Y]=.56.
+Apply common fixed bins to all variables. 3/5/9 representative values evenly
+spaced from -3 to 5, boundaries at adjacent midpoints with infinite outer tails;
+every candidate grid includes the true value 1. n=500/2000/10000, 200 repeats
+per setting (1,800 trials); raw Gaussian datasets paired across bin choices.
+Run discrete C1; run C2 separately with known E*. A learned categorical policy
+executes bin representatives on the ORIGINAL continuous SCM. Its expected reward
+is scored analytically: .5 E_pi[X] + .56 a_hat. The direct policy's expectation
+is 1.06 E_pi[X]. E_pi[X] integrates the true Gaussian Z-bin probabilities.
+Errors here are in continuous Y units, not bounded binary reward units.
+This tests one explicit discretization heuristic, not a continuous extension of
+the theorem. Discretization need not preserve the graph's conditional
+independences; coarse action representation and sparse bins can cause failures.
+
+8. Scalability: run_scalability.py
+----------------------------------
+(a) Unchanged global diagnose(): random fully observed binary DAG structures,
+6/8/10/12/15/20/30/50 nodes, indegree <=2, four declared candidate edges, three
+graph seeds each. True regime graph provides a population CI oracle; this is a
+structural/runtime benchmark, not finite-sample accuracy. Same 15-second limit
+per graph, including graph preprocessing and CI construction, excluding imports
+and input graph generation. Report actual graph-separation/data-CI calls,
+candidate signatures examined, status and elapsed time. The theoretical complete
+basis count is a separate field, NEVER substituted for performed CI tests.
+Timing runs are sequential; platform and versions are recorded. Timeouts are
+censored observations, not successful runs or general impossibility results.
+
+(b) NEW, RESTRICTED DAG local variant: for each candidate A->B, test
+A independent of B given Pa_G(B)\{A}. Fully observed Markovian DAGs only.
+Removing A->B gives this local Markov statement; retaining the direct edge while
+removing other candidate edges leaves that path open. Under the declared
+regime-faithfulness assumption, these are robust target-membership tests.
+The script checks their graphical validity and robustness on every graph.
+This implementation omits the original complete-signature consistency check
+and can behave differently at finite n. It is NOT a general speedup already
+implemented in the paper, and is not used for hidden-variable/ADMG claims.
+
+10 random logistic binary SCMs at each of 10/20/30/50 nodes, indegree <=2;
+two candidate families: six edges, and ALL directed edges (so candidate count
+grows with graph size). Every other candidate edge is modified, injected value 1.
+n=1000/5000/20000, 10 repeats per model/condition: 2,400 trials in total.
+Bonferroni .05 over the local tests. Report exact target-set accuracy, actual
+CI count, Type-I/II errors, test and sampling times. Data generation uses
+factorized ancestral sampling rather than enumerating all exogenous states.
+Only C1 scalability is evaluated; there is no 50-node C2/C3 claim.
+
+Uncertainty and interpretation
+------------------------------
+Binary rates have Wilson 95% intervals. Continuous outcomes have sample means
+and standard errors. For multi-model domain experiments, model-level standard
+errors are included. Zero observed errors/200 trials is not a zero-error
+guarantee. Fixed-SCM repeats measure sampling variability, not broad application
+generalization. Tests on real driving data and standard external benchmarks
+were not part of this run.

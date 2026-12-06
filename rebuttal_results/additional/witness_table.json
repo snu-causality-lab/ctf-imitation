@@ -1,0 +1,21 @@
+{
+  "toy_witness": {
+    "expert": 0.8199999999999992,
+    "policy_min": 0.49999999999999906,
+    "policy_max": 0.49999999999999906,
+    "gap": 0.3200000000000001
+  },
+  "faithful_witness": {
+    "natural_min_atom": 0.005849999999999992,
+    "regime_min_atom": 0.001949999999999997,
+    "natural_faithful": true,
+    "regime_faithful": true,
+    "policy_min": 0.3815999999999993,
+    "policy_max": 0.5415999999999993,
+    "distinct_policy_rewards": 4,
+    "expert": 0.7305599999999992,
+    "separation_margin": 0.1889599999999999,
+    "replay": 0.7305599999999999,
+    "replay_gap": 6.661338147750939e-16
+  }
+}

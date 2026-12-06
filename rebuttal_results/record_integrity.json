@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "stored_trial_rows_checked": 1300,
+  "missing_or_duplicate_trial_ids": 0,
+  "fallback_and_denominators": "PASS",
+  "independent_arithmetic": "PASS",
+  "scope": "Stored-record integrity only; no experiment was run locally."
+}

@@ -1,0 +1,26 @@
+{
+  "graph": "X->W->Y, X<->Y; O={X,W}; installed regime X->W:=0",
+  "natural_observed": {
+    "(0, 0)": 0.4499999999999999,
+    "(1, 1)": 0.4499999999999999,
+    "(0, 1)": 0.04999999999999999,
+    "(1, 0)": 0.04999999999999999
+  },
+  "regime_observed": {
+    "(0, 0)": 0.4499999999999999,
+    "(1, 0)": 0.4499999999999999,
+    "(0, 1)": 0.04999999999999999,
+    "(1, 1)": 0.04999999999999999
+  },
+  "edge_uniqueness": "Empty regime cannot change the natural law; only candidate edge is X->W.",
+  "value_uniqueness": "P(W_a=1)=Pnat(W=1|X=a) is .1 at a=0 and .9 at a=1.",
+  "pi_backdoor_exists": false,
+  "policy_rewards": [
+    0.4999999999999999,
+    0.4999999999999999,
+    0.4999999999999999,
+    0.4999999999999999
+  ],
+  "graph_uniform_argument": "After deleting X->W, X has no directed path to Y. Replacing its mechanism cannot affect Y in any compatible SCM, so even a constant policy functional preserves reward. The direct X<->Y edge blocks pi-backdoor admissibility for both allowed contexts.",
+  "conclusion": "R1 and R2 hold and graph-uniform replay is possible, but R3 is false. Theorem 15's unconditional necessity claim therefore needs restriction or removal."
+}

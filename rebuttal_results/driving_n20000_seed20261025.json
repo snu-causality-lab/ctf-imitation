@@ -1,0 +1,241 @@
+{
+  "n": 20000,
+  "trials": 200,
+  "seed": 20261025,
+  "deployment": {
+    "count": 192,
+    "n": 200,
+    "rate": 0.96,
+    "ci95_wilson": [
+      0.923067931799067,
+      0.9795943679338476
+    ]
+  },
+  "c1_c2_success": {
+    "count": 192,
+    "n": 200,
+    "rate": 0.96,
+    "ci95_wilson": [
+      0.923067931799067,
+      0.9795943679338476
+    ]
+  },
+  "ci_untestable_count": 0,
+  "robust_true_null_rejection": {
+    "count": 8,
+    "n": 200,
+    "rate": 0.04,
+    "ci95_wilson": [
+      0.020405632066152306,
+      0.07693206820093293
+    ]
+  },
+  "decisive_false_null_acceptance": {
+    "count": 0,
+    "n": 200,
+    "rate": 0.0,
+    "ci95_wilson": [
+      1.734723475976807e-18,
+      0.018845326377266575
+    ]
+  },
+  "conditional_gap": {
+    "mean": 0.00012738629328937068,
+    "sd": 8.989388053551163e-05,
+    "ci95_t": [
+      0.00011458988298100421,
+      0.00014018270359773715
+    ],
+    "n": 192
+  },
+  "bc_gap": {
+    "mean": 0.05763382162641372,
+    "sd": 0.0004774436743750217,
+    "ci95_t": [
+      0.05756724765178613,
+      0.057700395601041315
+    ],
+    "n": 200
+  },
+  "w_gap": {
+    "mean": 0.023926324747932774,
+    "sd": 0.00042639735375319115,
+    "ci95_t": [
+      0.023866868589785536,
+      0.02398578090608001
+    ],
+    "n": 200
+  },
+  "bc_fallback_gap": {
+    "mean": 0.0024309307341847113,
+    "sd": 0.011314024564144898,
+    "ci95_t": [
+      0.0008533214271698804,
+      0.004008540041199542
+    ],
+    "n": 200
+  },
+  "paired_w_gap_minus_bc_fallback_gap": {
+    "mean": 0.021495394013748066,
+    "sd": 0.011286506653170863,
+    "ci95_t": [
+      0.01992162175978329,
+      0.023069166267712844
+    ],
+    "n": 200
+  },
+  "abstentions": [
+    {
+      "test_id": "driving:20261025:20000:25",
+      "n": 20000,
+      "trial": 25,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.0036178638400989173,
+      "decisive_p": 6.687298523665037e-13,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.2613486341139007,
+      "w_reward": 0.29439722608611674,
+      "bc_gap": 0.05786659690024365,
+      "w_gap": 0.024818004928027604,
+      "bc_fallback_reward": 0.2613486341139007,
+      "bc_fallback_gap": 0.05786659690024365
+    },
+    {
+      "test_id": "driving:20261025:20000:71",
+      "n": 20000,
+      "trial": 71,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.010893614694709413,
+      "decisive_p": 1.8618352706219514e-09,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.26149440506020105,
+      "w_reward": 0.2949872923313015,
+      "bc_gap": 0.05772082595394329,
+      "w_gap": 0.024227938682842842,
+      "bc_fallback_reward": 0.26149440506020105,
+      "bc_fallback_gap": 0.05772082595394329
+    },
+    {
+      "test_id": "driving:20261025:20000:72",
+      "n": 20000,
+      "trial": 72,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.015838149252164587,
+      "decisive_p": 1.1596622326967162e-13,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.2618564242452422,
+      "w_reward": 0.29545339238123974,
+      "bc_gap": 0.05735880676890215,
+      "w_gap": 0.023761838632904597,
+      "bc_fallback_reward": 0.2618564242452422,
+      "bc_fallback_gap": 0.05735880676890215
+    },
+    {
+      "test_id": "driving:20261025:20000:99",
+      "n": 20000,
+      "trial": 99,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.008436264138381593,
+      "decisive_p": 4.3503406237081544e-06,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.26128261205834885,
+      "w_reward": 0.29570803867779305,
+      "bc_gap": 0.05793261895579549,
+      "w_gap": 0.02350719233635129,
+      "bc_fallback_reward": 0.26128261205834885,
+      "bc_fallback_gap": 0.05793261895579549
+    },
+    {
+      "test_id": "driving:20261025:20000:104",
+      "n": 20000,
+      "trial": 104,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.0036011781312199507,
+      "decisive_p": 2.0344560180322316e-08,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.2618558151547597,
+      "w_reward": 0.29507784027334194,
+      "bc_gap": 0.057359415859384644,
+      "w_gap": 0.0241373907408024,
+      "bc_fallback_reward": 0.2618558151547597,
+      "bc_fallback_gap": 0.057359415859384644
+    },
+    {
+      "test_id": "driving:20261025:20000:119",
+      "n": 20000,
+      "trial": 119,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.019385884620195935,
+      "decisive_p": 3.37406719147753e-11,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.2611589483557897,
+      "w_reward": 0.2951726080156799,
+      "bc_gap": 0.05805628265835466,
+      "w_gap": 0.024042622998464436,
+      "bc_fallback_reward": 0.2611589483557897,
+      "bc_fallback_gap": 0.05805628265835466
+    },
+    {
+      "test_id": "driving:20261025:20000:149",
+      "n": 20000,
+      "trial": 149,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.00438912592645855,
+      "decisive_p": 2.970039863565262e-11,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.260750837128369,
+      "w_reward": 0.29523825813266896,
+      "bc_gap": 0.058464393885775345,
+      "w_gap": 0.023976972881475378,
+      "bc_fallback_reward": 0.260750837128369,
+      "bc_fallback_gap": 0.058464393885775345
+    },
+    {
+      "test_id": "driving:20261025:20000:198",
+      "n": 20000,
+      "trial": 198,
+      "deploy": 0,
+      "c2_selected": 1,
+      "ci_untestable": 0,
+      "robust_p": 0.01330694162348352,
+      "decisive_p": 1.0531946745362433e-13,
+      "expert_reward": 0.31921523101414434,
+      "deployed_reward": null,
+      "conditional_gap": null,
+      "bc_reward": 0.2622461934711605,
+      "w_reward": 0.2948848959012955,
+      "bc_gap": 0.056969037542983825,
+      "w_gap": 0.024330335112848822,
+      "bc_fallback_reward": 0.2622461934711605,
+      "bc_fallback_gap": 0.056969037542983825
+    }
+  ]
+}

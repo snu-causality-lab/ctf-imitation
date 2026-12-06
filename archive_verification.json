@@ -1,0 +1,45 @@
+{
+  "source_archive_sha256": "c45a58e74cab369ac4ad5da73df3ecd8cf716ecc69a0cd67c1e4f1cf6dc98d54",
+  "verification": {
+    "unit_tests": 37,
+    "stored_trial_rows": 1300,
+    "controlled_timing_calls": 12,
+    "environment": {
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "networkx": "3.2.1"
+    },
+    "followup": {
+      "base_seed": 2026102701,
+      "trial_rows": 16000,
+      "timing_calls": 24,
+      "point_task_aggregate_rows": 9,
+      "point_task_aggregate_trials": 900,
+      "population_sensitivity_rows": 8,
+      "environment": {
+        "python": "3.9.10",
+        "numpy": "2.0.2",
+        "scipy": "1.13.1",
+        "networkx": "3.2.1",
+        "platform": "arm64 macOS"
+      }
+    },
+    "camera_ready": {
+      "unit_tests": 46,
+      "environment": {
+        "python": "3.9.10",
+        "numpy": "2.0.2",
+        "scipy": "1.13.1",
+        "networkx": "3.2.1"
+      },
+      "original_row_sampled_driving_trials_rerun": 650,
+      "original_count_sampled_driving_trials_rerun": 2200,
+      "row_and_count_driving_value_ties": 0,
+      "blinded_driving_trials": 800,
+      "blinded_driving_replay_eligible_ties": 0,
+      "blinded_driving_aggregate_rows": 10,
+      "hand_tabulated_joint_laws": 3
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual envs
+venv/
+.venv/
+env/
+.env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Experiment outputs (regenerable)
+experiments/outputs/
+experiments/logs/
+
+# OS
+Thumbs.db
+supplementary.zip
+ccil_aaai27_anonymous_code.zip

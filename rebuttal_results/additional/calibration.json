@@ -1,0 +1,81 @@
+{
+  "expert_reward": 0.7305599999999992,
+  "population_reward": 0.7305600000000001,
+  "observed_variables": [
+    "Z1",
+    "Z2",
+    "X",
+    "W"
+  ],
+  "reward_observed_by_estimator": false,
+  "candidate_l1_distance": 1.5999999999999974,
+  "interpretation": "Selection of an executable effect-equivalent setting, not identification of a latent symbolic label. Finite-sample TV minimization is an estimator, not the theorem's exact equality premise.",
+  "results": [
+    {
+      "n_per_target_and_candidate": 20,
+      "trials": 200,
+      "correct_effect_selection": {
+        "count": 200,
+        "n": 200,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.9811546736227335,
+          1.0
+        ]
+      },
+      "gap": {
+        "mean": 0.029938121420581384,
+        "sd": 0.022706388251605567,
+        "ci95_t": [
+          0.026771979325756215,
+          0.03310426351540655
+        ],
+        "n": 200
+      }
+    },
+    {
+      "n_per_target_and_candidate": 100,
+      "trials": 200,
+      "correct_effect_selection": {
+        "count": 200,
+        "n": 200,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.9811546736227335,
+          1.0
+        ]
+      },
+      "gap": {
+        "mean": 0.01356276543692116,
+        "sd": 0.008857571654320754,
+        "ci95_t": [
+          0.012327679955165066,
+          0.014797850918677254
+        ],
+        "n": 200
+      }
+    },
+    {
+      "n_per_target_and_candidate": 1000,
+      "trials": 200,
+      "correct_effect_selection": {
+        "count": 200,
+        "n": 200,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.9811546736227335,
+          1.0
+        ]
+      },
+      "gap": {
+        "mean": 0.004080628738412728,
+        "sd": 0.003000620000918836,
+        "ci95_t": [
+          0.003662227133093058,
+          0.004499030343732398
+        ],
+        "n": 200
+      }
+    }
+  ]
+}
