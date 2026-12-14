@@ -1,4 +1,4 @@
-"""Interference example for Algorithm 1 (paper Section 4 / Fig 2).
+"""Interference example for Algorithm 1 (paper Section 5 / Fig 4).
 
 Tests the global complete-signature step of `diagnose()` on the smallest
 interference instance described in the paper:
@@ -59,7 +59,7 @@ Edge = Tuple[str, str]
 
 
 # -----------------------------------------------------------------------------
-# Graph (Fig 2)
+# Graph (Fig 4)
 # -----------------------------------------------------------------------------
 
 def _interference_graph() -> CausalDiagram:

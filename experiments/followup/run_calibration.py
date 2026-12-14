@@ -1,4 +1,4 @@
-"""Prop.11 -> Prop.13, without passing reward/true labels to the estimator."""
+"""Prop.10 -> Prop.12, without passing reward/true labels to the estimator."""
 from common import *
 from module2_end_to_end import build_teleop
 from ctf_intervention import query_ctf, regime_pi_backdoor_admissible

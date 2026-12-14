@@ -93,7 +93,7 @@ selection separately from original-label recovery, population observed-law
 discrepancy, pre-policy and post-policy reward errors, and ties. The total
 intervention budget is candidates*n in addition to n expert observations.
 Empirical minimum distance is NOT exact population distribution matching and
-has no asserted finite-sample Prop.11 guarantee. Weak-separation failures are
+has no asserted finite-sample Prop.10 guarantee. Weak-separation failures are
 reported. The novel three-valued SCM is not presented as part of the submission.
 
 5. Incorrect supplied graphs: run_domains.py --part misspec

@@ -288,12 +288,15 @@ candidate-wise regime-faithful class.  Without that assumption, it is the
 unique faithful CI explanation and may not exclude an unfaithful numerical
 alternative.
 
-Theorem 15 gives necessary R1/R2 conditions for identifiable exact-regime
+Theorem 14 gives necessary R1/R2 conditions for identifiable exact-regime
 replay, sufficient R1/R2 conditions when no directed X-to-Y path remains,
 and joint sufficiency of R1/R2/R3 generally. It does not assert general R3
 necessity for prescribed finite domains, or R1/R2 necessity for reward-only
 imitation. A `c3_failure` is an unresolved sufficient construction, not a
-general impossibility certificate.
+general impossibility certificate. The stored record
+`rebuttal_results/additional/theorem_scope.json` and the script that writes
+it call this theorem Theorem 15, its number in the reviewed version of the
+paper, which also claimed that R3 is necessary.
 
 Sample CI uses asymptotic G-squared tests and nominal Bonferroni thresholds,
 not a uniform finite-sample guarantee. Zero usable degrees of freedom raises
@@ -475,6 +478,9 @@ record or a reported number.
   `experiments/outputs/` by default.
 - `requirements-lock-py313.txt` and `tests/test_release_checks.py` are new,
   and `requirements.txt` keeps NumPy below 2.5. The suite now has 57 tests.
+- References to the paper use the numbers of its final version: Theorem 14,
+  Propositions 10 and 12, and Figure 4 in Section 5. Stored records keep the
+  numbers they were written with.
 
 The release was checked with 26 commands, which cover every script named in
 this README except the two timing scripts. Those two were run with the
