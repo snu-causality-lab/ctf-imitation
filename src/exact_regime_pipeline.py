@@ -1,6 +1,7 @@
 """End-to-end C1 -> C2 -> C3 exact-regime recovery pipeline."""
 from __future__ import annotations
 
+from itertools import chain
 from typing import Any, Callable, Dict, FrozenSet, Iterable, Mapping, Optional, Sequence, Tuple
 
 from model import CausalDiagram
@@ -11,7 +12,13 @@ from diagnostic import (
     diagnose,
     oracle_from_distribution,
 )
-from regime_recovery import RegimeFeasibility, UnsupportedNaturalRow, recover_edge_values_markovian, validate_distribution
+from regime_recovery import (
+    RegimeFeasibility,
+    UnsupportedNaturalRow,
+    recover_edge_values_markovian,
+    validate_distribution,
+    validate_support,
+)
 from soft_policy import build_imitator_policy_from_distribution
 
 
@@ -42,6 +49,8 @@ def recover_exact_regime_and_policy(
     Empty candidate sets, multiple candidates, and unassessable C2 rows
     have distinct outcomes. A custom C2 scorer should return the complete
     list in ``compatible_values`` and any unknowns in ``unsupported_values``.
+    Each assignment covers the recovered edges and uses the declared source
+    domains.
     A legacy scorer reporting only a singleton can still certify that value.
 
     C1 reads conditional independence from ``p_regime`` at the absolute
@@ -81,7 +90,7 @@ def recover_exact_regime_and_policy(
             f"to target distinct mechanisms; edges into X are unsupported: "
             f"{policy_targeting}"
         )
-    validate_distribution(p_natural, order)
+    validate_support(validate_distribution(p_natural, order), order, domains)
     regime_oracle = oracle_from_distribution(
         p_regime,
         order,
@@ -117,8 +126,18 @@ def recover_exact_regime_and_policy(
     known = c2.get("compatible_values")
     if known is None and c2.get("value_hat") is not None:
         known = [c2["value_hat"]]
+    unknown = c2.get("unsupported_values") or []
+    for assignment in chain(known or (), unknown):
+        if not isinstance(assignment, Mapping):
+            raise ValueError("Each C2 assignment must be an edge-indexed mapping")
+        if frozenset(assignment) != edge_hat:
+            raise ValueError("Each C2 assignment must cover exactly the recovered edges")
+        for (source, _), value in assignment.items():
+            if source not in domains:
+                raise ValueError(f"No domain declared for C2 source variable {source}")
+            if value not in domains[source]:
+                raise ValueError(f"C2 value {value!r} is outside the domain of {source}")
     if known is not None:
-        unknown = c2.get("unsupported_values", [])
         if expert_feasible_regime is not None:
             known = [v for v in known if expert_feasible_regime(edge_hat, v)]
             unknown = [v for v in unknown if expert_feasible_regime(edge_hat, v)]
@@ -141,18 +160,6 @@ def recover_exact_regime_and_policy(
             "policy": None,
             "Z": None,
         }
-
-    try:
-        value_edges = frozenset(tuple(edge) for edge in value_hat)
-    except TypeError as error:
-        raise ValueError(
-            "C2 value_hat must be an edge-indexed mapping"
-        ) from error
-    if value_edges != edge_hat:
-        raise ValueError(
-            "C2 value_hat must assign exactly one value to every recovered "
-            f"edge; recovered={sorted(edge_hat)}, assigned={sorted(value_edges)}"
-        )
 
     if feasible_regime is None:
         return {

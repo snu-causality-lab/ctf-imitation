@@ -25,6 +25,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 from scipy.optimize import linprog
 
+from regime_recovery import validate_distribution
+
 
 Distribution = Mapping[Tuple[Any, ...], float]
 
@@ -202,6 +204,20 @@ def marginal(
     return out
 
 
+def _validate_binary_joint(
+    distribution: Distribution,
+    var_order: Sequence[str],
+    variables: Sequence[str],
+) -> None:
+    """Check binary support before the bow signature drops any coordinates."""
+    order = tuple(var_order)
+    indices = tuple(order.index(variable) for variable in variables)
+    law = validate_distribution(distribution, order)
+    for row, mass in law.items():
+        if mass > 0 and any(row[i] not in (0, 1) for i in indices):
+            raise ValueError("P(X,W,T) has positive mass outside the binary domains")
+
+
 def conditional_t1_given_xw(
     p_natural: Distribution,
     var_order: Sequence[str],
@@ -212,6 +228,7 @@ def conditional_t1_given_xw(
     positivity_tol: float = 1e-12,
 ) -> Dict[Tuple[int, int], float]:
     """Extract ``P(T=1|X=x,W=w)`` from the natural observed joint."""
+    _validate_binary_joint(p_natural, var_order, (X, W, T))
     p_xwt = marginal(p_natural, var_order, (X, W, T))
     out: Dict[Tuple[int, int], float] = {}
     for x, w in product((0, 1), repeat=2):
@@ -256,11 +273,12 @@ def signature_compatible_edge_values_nde_bow(
     separate interval overlap. It does *not* use ``P^regime(X,W)`` and is
     therefore an outer candidate set for full-data C2.
     """
+    _validate_binary_joint(p_regime, var_order, (X, W, T))
+    t_kernel = conditional_t1_given_xw(p_natural, var_order, X=X, W=W, T=T)
     p_xw = marginal(p_natural, var_order, (X, W))
     p_reg_wt = marginal(p_regime, var_order, (W, T))
     p_reg_w = marginal(p_regime, var_order, (W,))
     q_observed = float(p_reg_w.get((1,), 0.0))
-    t_kernel = conditional_t1_given_xw(p_natural, var_order, X=X, W=W, T=T)
 
     results: List[Dict[str, Any]] = []
     for a_T, a_W in product(tuple(a_T_candidates), tuple(a_W_candidates)):
@@ -313,18 +331,13 @@ def identified_edge_values_nde_bow(
     signature-based outer set and must not be called the intrinsic full-data
     C2 set without checking the remaining observed variables jointly.
     """
+    _validate_binary_joint(p_regime, var_order, (X, W, T))
+    t_kernel = conditional_t1_given_xw(p_natural, var_order, X=X, W=W, T=T)
     p_natural_xw = marginal(p_natural, var_order, (X, W))
     p_regime_xw = marginal(p_regime, var_order, (X, W))
     p_regime_xwt = marginal(p_regime, var_order, (X, W, T))
     p_regime_w = marginal(p_regime, var_order, (W,))
     q_observed = float(p_regime_w.get((1,), 0.0))
-    t_kernel = conditional_t1_given_xw(
-        p_natural,
-        var_order,
-        X=X,
-        W=W,
-        T=T,
-    )
 
     results: List[Dict[str, Any]] = []
     for a_T, a_W in product(tuple(a_T_candidates), tuple(a_W_candidates)):

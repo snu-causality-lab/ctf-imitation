@@ -1,5 +1,6 @@
 """Release checks: CI decisions at small probability mass, declared domains, rerun outputs."""
 import csv
+from itertools import product
 from math import isclose
 from pathlib import Path
 import sys
@@ -14,9 +15,19 @@ import driving_followup
 import module2_driving as driving
 from diagnostic import (UnresolvedCIError, UntestableCIError, diagnose_or_abstain,
                         oracle_from_distribution)
-from exact_regime_pipeline import recover_markovian_exact_regime_and_policy
+from exact_regime_pipeline import (
+    recover_exact_regime_and_policy,
+    recover_markovian_exact_regime_and_policy,
+)
 from model import CausalDiagram
-from partial_id_nde import bow_bounds_8state, bow_bounds_closed_form, bow_joint_feasible_8state
+from partial_id_nde import (
+    bow_bounds_8state,
+    bow_bounds_closed_form,
+    bow_joint_feasible_8state,
+    conditional_t1_given_xw,
+    identified_edge_values_nde_bow,
+    signature_compatible_edge_values_nde_bow,
+)
 from regime_recovery import edge_g_formula_distribution, recover_edge_values_markovian
 
 ORDER = ('A', 'B')
@@ -125,6 +136,55 @@ class DeclaredDomains(unittest.TestCase):
         lower, upper = bow_bounds_closed_form({**valid, (2, 0): 0.}, 1)
         self.assertAlmostEqual(lower, .4)
         self.assertAlmostEqual(upper, .9)
+
+    def test_custom_c2_rejects_natural_mass_outside_domain(self):
+        graph = CausalDiagram(ORDER, [EDGE])
+        regime = rare_cause(.5, b_given_a=(.1, .1))
+        with self.assertRaisesRegex(ValueError, 'outside the declared domains'):
+            recover_exact_regime_and_policy(
+                graph, ORDER, [EDGE], {(0, 0): .9, (2, 1): .1}, regime,
+                DOMAINS, 'A', 'B', lambda edges: {'value_hat': {EDGE: 1}},
+                feasible_regime=lambda edges, values: True,
+                pre_action_readable=(), can_replace_mechanism=True,
+            )
+
+    def test_custom_c2_rejects_injected_values_outside_domain(self):
+        graph = CausalDiagram(ORDER, [EDGE])
+        natural = rare_cause(.5)
+        regime = rare_cause(.5, b_given_a=(.1, .1))
+        invalid = {EDGE: 2}
+        for candidates in (
+            {'value_hat': invalid},
+            {'compatible_values': [invalid]},
+            {'compatible_values': [], 'unsupported_values': [invalid]},
+        ):
+            with self.subTest(candidates=candidates), self.assertRaisesRegex(
+                ValueError, 'outside the domain of A',
+            ):
+                recover_exact_regime_and_policy(
+                    graph, ORDER, [EDGE], natural, regime, DOMAINS, 'A', 'B',
+                    lambda edges: candidates,
+                    feasible_regime=lambda edges, values: True,
+                    pre_action_readable=(), can_replace_mechanism=True,
+                )
+
+    def test_bow_signatures_reject_nonbinary_outcome_mass(self):
+        order = ('X', 'W', 'T')
+        binary = dict.fromkeys(product((0, 1), repeat=3), 1 / 8)
+        nonbinary = dict.fromkeys(product((0, 1), (0, 1), (0, 1, 2)), 1 / 12)
+        with self.assertRaisesRegex(ValueError, 'outside the binary domains'):
+            conditional_t1_given_xw(nonbinary, order)
+        for recover_values in (
+            signature_compatible_edge_values_nde_bow,
+            identified_edge_values_nde_bow,
+        ):
+            for input_name, natural, regime in (
+                ('natural', nonbinary, binary),
+                ('regime', binary, nonbinary),
+            ):
+                with self.subTest(function=recover_values.__name__, input=input_name):
+                    with self.assertRaisesRegex(ValueError, 'outside the binary domains'):
+                        recover_values(natural, regime, order)
 
 
 class SensitivityOutput(unittest.TestCase):
