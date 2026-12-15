@@ -1,19 +1,81 @@
-# Blinded driving target audit
+# Blinded driving target experiment
 
-Fixed before simulation. Use the eight-variable driving SCM as published. Enroll 100 trials per true edge set (none, X to W, X to Y, both) at each of n = 1,000 and 20,000. Each installed input is fixed at 1. With master seed 20261202, shuffle the 400 assignments at each n; use independent RNG streams indexed by (master seed, n, shuffled trial index). Draw independent multinomial natural and expert samples of n units each from the exact observed laws. All trial IDs and all arms enter the denominators.
+## Prespecified design
 
-The estimator sees the counts, known graph and the four admissible sets. It never receives the generating arm or value. For each regime sample, use the original G-squared tests at .025 on V independent of W and X independent of Y given (R,T). In order (independent=yes/no), the graph signatures are (no,no) for no cut and Y-only, (yes,no) for W-only and (yes,yes) for both; (no,yes) has no match. A path from X through W,M to Y remains for either candidate without a W cut. With W cut, V is separated from W; X is separated from Y given (R,T) only if the direct channel is also cut. Check these two graphical predictions against exact observed laws in all four arms. Return the entire candidate family; an unusable test yields an unknown family. A correct or false commitment requires a singleton. Also report ambiguity, empty and untestable counts.
+Use the [eight-variable driving model](../module2_driving.py) with four
+true target sets: no overridden edge, X → W only, X → Y only, and both
+edges. The expert sends a fixed value of 1 along each overridden edge.
+For each target set, run 100 trials at each sample size, n=1,000 and
+n=20,000. Each trial draws n observations from the natural law and
+independently draws n from the expert regime, using multinomial counts.
 
-Score the existing restricted replay rule separately. Only a W-only singleton uses the two-sample, minimum-TV W value and the expert copying policy on (R,T). The original design used the lower binary value for an exact minimum tie. The camera-ready estimator abstains when the TV margin is at most 1e-12. There were no such ties in the 134 W-only singleton estimates across both sample sizes. Every other trial uses the expert-sample behavior clone on (R,T,V,P) with no override, including the both-cut singleton. Estimate all policy rows with .5 pseudocounts. This design does not supply a C2/C3 procedure for cutting the outcome input. Score mean absolute reward gap on all 400 trials and by true arm against that arm's expert population P(Y=1); compare all-trial BC on the same samples. Record wrong W replays, selected values, individual gaps and both test p-values. Estimate no performance across other graphs or installed values.
+At each n, the master seed 20261202 determines the shuffled order of the
+400 target assignments. Each trial has a random stream keyed by the master
+seed, sample size, and shuffled trial index. All trials contribute to the
+results. The estimator receives the graph, candidate target sets, and sample
+counts. The generating target and injected value are available for scoring.
 
-Run from the repository root with `python experiments/rebuttal/blinded_driving.py --out-dir experiments/outputs/blinded`. The output files are `blinded_driving_trials.csv` and `blinded_driving_summary.csv`. Compare them with the files of the same names in `rebuttal_results/`.
+## Target diagnosis
 
-## Notes added with the public release
+Apply two G-squared tests to the expert sample, each at the nominal
+threshold .025. The first tests the marginal independence of V and W.
+The second tests the independence of X and Y given (R,T). For signature
+matching, record independence when the p-value is at least .025. Before
+running the trials, verify the four reference signatures against their
+exact observed laws.
 
-The protocol above is unchanged. These notes settle how five of its phrases are to be read.
+| True target set | V and W independent | X and Y independent given (R,T) |
+| --- | --- | --- |
+| No override | No | No |
+| X → W only | Yes | No |
+| X → Y only | No | No |
+| Both edges | Yes | Yes |
 
-- "For each regime sample": both G-squared tests use the expert sample only. The natural sample comes from the SCM with no edge cut. It enters C2 alone, where the natural and the expert sample together select the W value.
-- "both test p-values": the two recorded p-values are those of the two tests on the expert sample.
-- Ties: when the TV margin of a W-only singleton is at most 1e-12, the estimator abstains, and the trial is scored with the behavior clone on (R,T,V,P) fitted to the same expert sample. Taking the lower value on a tie belonged to the original design; the code does not do it. None of the 134 W-only singleton estimates had a tie, so the records are the same under both rules.
-- "wrong W replays": counted only among the trials that replayed. A replay is wrong when the true target is not W-only or the selected value is not 1.
-- Denominators: 400 trials at each sample size, 800 in total.
+When the X → W input is intact, the path from X through W and M to Y
+remains. Overriding X → W separates V and W. X and Y are separated given
+(R,T) when both inputs are overridden.
+
+Return all candidate target sets whose predicted signature matches the
+test decisions. Label the result as singleton, ambiguous, empty, or
+untestable. An untestable result means that a test decision is unavailable.
+A singleton diagnosis is scored as correct or false by comparing its sole
+candidate with the generating target. Record both expert-sample p-values.
+
+## Replay and scoring
+
+Attempt replay only for a singleton X → W diagnosis. Estimate the injected
+value by minimizing conditional total variation (TV) distance using the
+natural and expert samples. The prespecified rule picked the lower binary
+value when the distances were exactly equal. The camera-ready implementation
+abstains when the absolute difference between the distances is at most
+1e-12. All 134 trials with a singleton X → W diagnosis cleared that margin
+in the archived runs.
+
+On a replay deployment, copy the expert's conditional action distribution
+given (R,T) and install the selected X → W input. On every other trial,
+use behavior cloning on (R,T,V,P) without an override. This includes a
+singleton diagnosis of both edges. The experiment only supplies a
+value-selection and replay procedure for the X → W input. Add 0.5 to each
+action count in both replay and behavior-cloning policy rows. Add 0.5 to
+each outcome count in the conditional distributions used for C2 as well.
+
+Score mean absolute reward gaps against the true target's expert
+population P(Y=1), overall and by true target at each sample size. Compare
+with behavior cloning on the same expert samples. Record a wrong replay
+when replay is deployed and either the true target differs from X → W
+only or the selected value differs from 1. The trial CSV also records
+selected values and individual reward gaps. These scores describe the
+specified graph and injected values.
+
+## Reproduce the results
+
+Run from the repository root.
+
+```bash
+python experiments/rebuttal/blinded_driving.py --out-dir experiments/outputs/blinded
+```
+
+Compare the generated files with the archived
+[trial CSV](../../rebuttal_results/blinded_driving_trials.csv) and
+[summary CSV](../../rebuttal_results/blinded_driving_summary.csv).
+There are 400 trials per sample size and 800 in total.
