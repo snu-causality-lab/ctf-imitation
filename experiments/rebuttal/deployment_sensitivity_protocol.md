@@ -1,16 +1,48 @@
-# Driving deployment sensitivity protocol
+# Driving deployment sensitivity
 
-Use the binary driving SCM in `experiments/module2_driving.py` and its published root/noise probabilities. All evaluations are population expectations. Freeze the C3 policy estimated from the demonstration regime's exact observed joint, assigning X from its conditional law given (R,T) with fresh randomness. The expert uses its original X mechanism and requests a fixed 1 on X -> W. Hold the target and the policy fixed; do not repeat C1/C2 or refit at deployment.
+## Fixed policy
 
-- To examine execution errors, use the demonstration population and fail to install the requested override independently on a fraction 0, 0.05, 0.10, or 0.20 of units. When installation fails, W reads the learner's chosen X. The learner still deploys the frozen policy, with no abstention or fallback. The comparison expert always executes perfectly.
-- To examine a change of deployment population, execute perfectly and move the independent latent grip prevalence P(U_WY=1) from 0.37 to 0.42, 0.47, or 0.57; retain 0.37 as the control. Keep every other noise distribution and structural function fixed. Do not combine these shifts with execution failures.
-- Score the learner's marginal P(Y=1) against the fixed demonstration expert reward. Separately score against a perfect-execution expert evaluated in the same deployment population. Report both expert rates, the learner rate, and both absolute gaps. The two comparisons answer distinct questions when the population changes.
-- Cross-check the packaged SCM/evaluator against separate exact rational summation over all 512 exogenous configurations. Use exact equality for structural identities and a numerical tolerance of 1e-12 for the floating-point engine. As there is no sampling, sampling intervals are inapplicable. These checks describe one stress setting, not recovery under noisy training observations or general performance under drift.
+Use the [binary driving model](../module2_driving.py) with its published
+root and noise probabilities. Construct the C3 policy from the exact
+expert-regime distribution of X given (R,T). At deployment, the imitator
+samples X from this policy using fresh randomness. The expert uses its
+original X mechanism and requests a fixed value of 1 on X → W.
+Use the same policy and requested override throughout.
 
-Run from the repository root:
+## Deployment perturbations
 
-```
+- **Execution failure.** Keep the original population. During deployment,
+  the imitator's X → W override fails independently for each unit with
+  probability 0, 0.05, 0.10, or 0.20. On failure, W receives the action
+  sampled from the imitator's fixed policy.
+- **Population shift.** With perfect execution, set the prevalence
+  P(U_WY=1) of the latent road-grip variable to 0.37, 0.42, 0.47, or 0.57.
+  Keep the other noise distributions and all structural functions fixed.
+  The two groups share the control with zero failure and prevalence 0.37.
+
+## Reward comparisons
+
+Compute the deployed policy's population P(Y=1) and its absolute gap
+from each of two expert rewards. The **demonstration expert** always
+executes the override in the original population. The **deployment
+expert** always executes it in the population where the imitator is
+evaluated. The comparisons coincide in the execution-failure group
+because the population is fixed.
+
+The script checks the floating-point SCM evaluator against a separate
+exact rational calculation over all 512 exogenous configurations
+(`exact_rewards`). It uses a tolerance of 1e-12 for this comparison and
+checks the no-perturbation reward identities in exact arithmetic. The
+scores are population expectations for a fixed graph and policy.
+
+## Reproduce the results
+
+Run from the repository root.
+
+```bash
 python experiments/rebuttal/deployment_sensitivity.py
 ```
 
-The script writes `experiments/outputs/deployment_sensitivity.csv`; `--output` selects another file. Compare the result with the stored `rebuttal_results/deployment_sensitivity.csv`, which a rerun does not touch. The separate exact rational summation named in the last item is the function `exact_rewards` of the same script.
+The default output is `experiments/outputs/deployment_sensitivity.csv`.
+Use `--output` to choose a path and compare the result with the
+[archived CSV](../../rebuttal_results/deployment_sensitivity.csv).
