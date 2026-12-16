@@ -3,7 +3,7 @@
 Code and stored experiment records for the AAAI-27 paper of the same title by
 Yeahoon Kwon, Yesong Choe and Sanghack Lee.
 
-An expert overrides selected causal mechanisms with fixed values. The learner
+An expert overrides selected causal mechanisms with fixed values. The imitator
 knows the graph and observes two distributions, one from natural operation
 and one from the expert's regime. The code follows the three stages of the
 paper:
@@ -21,9 +21,10 @@ general-purpose library. `tests/test_independent_point_fixture.py` and
 the pipeline.
 
 The population pipeline computes in floating point. Its `success` status
-means that C1, C2 and C3 each returned a single answer at the tolerances
-given under [Numerical tolerances](#numerical-tolerances). It is not a
-statement in exact arithmetic.
+means that C1 found one compatible edge set, C2 found one compatible
+assignment with no unassessed alternatives, and C3 constructed a sufficient
+policy under the declared execution capabilities. See
+[Numerical tolerances](#numerical-tolerances) for the population comparisons.
 
 ## What is implemented
 
@@ -53,8 +54,9 @@ statement in exact arithmetic.
   zero-probability population context rows are completed uniformly; tiny
   positive rows at/below the numerical tolerance remain unresolved.
 - **End-to-end pipeline** (`exact_regime_pipeline`) — executes
-  C1 → conditional C2 → imitator feasibility → C3, stopping whenever the
-  relevant compatibility set is not a singleton.
+  C1 → conditional C2 → imitator feasibility → C3. C1 and C2 require unique
+  recovery. C3 uses the first admissible context or the unconditional policy
+  described above.
 
 The hidden synthetic SCM is used only to generate and score experiments.
 It is not passed to the C1/C2 estimator or the data-side policy builder.
@@ -77,8 +79,11 @@ agent's hardware from CI data.
 For physical C3 deployment, declare `pre_action_readable` and
 `can_replace_mechanism` for the designated decision variable in addition to
 `feasible_regime`, which checks the imitator's ability to execute the
-recovered setting. The pipeline returns `policy_capabilities_unchecked` for
-missing declarations, and `policy_mechanism_unavailable` for a denied action.
+recovered setting. Without `feasible_regime`, the pipeline returns
+`imitator_feasibility_unchecked`. Once replay feasibility is confirmed,
+missing policy declarations yield `policy_capabilities_unchecked`, and
+explicitly denying mechanism replacement yields
+`policy_mechanism_unavailable`.
 `c1_no_candidate` and `c2_no_candidate` denote empty compatibility sets.
 `c1_ambiguous` and `c2_ambiguous` denote multiple possibilities.
 `c1_unresolved` means that a CI statement could not be decided at the
@@ -112,16 +117,18 @@ this example. Passing a smaller `ci_atol` resolves it as a dependence.
 Two limits remain. A relative difference below `rtol` counts as equality, so
 a weaker effect is treated as absent. Masses must be accurate to well below
 `rtol` in relative terms, and a mass that is zero in the population must be
-given as zero. A law that carries rounding noise in its small masses is
-reported as undecided.
+given as zero. Rounding noise in small masses can leave a CI statement
+undecided.
 
 C2 for fully observed Markovian graphs accepts a value when the predicted and
 the observed regime law differ by at most `distribution_tolerance` (default
 `1e-8`) in every cell. Two values that agree to that precision are both kept,
 and the result is `c2_ambiguous`.
 
-The C1 oracle, the C2 routines and the bow bounds reject a law that puts
-positive mass outside the declared domains or contains a non-finite mass.
+The population pipeline rejects laws with positive mass outside the declared
+domains or with non-finite masses. Custom C2 assignments must use values in the
+edge sources' declared domains. The NDE bow signatures require binary
+`X`, `W` and `T` in both input laws.
 
 The experiment scripts check their own fixed models with absolute tolerances,
 for example 1e-9 for the driving model as stated in the paper. Those checks
@@ -130,7 +137,7 @@ are unchanged.
 ## Install
 
 ```bash
-python3 -m venv venv
+python3.13 -m venv venv
 source venv/bin/activate
 python -m pip install -r requirements-lock-py313.txt
 python -m pip install -e . --no-deps
@@ -260,7 +267,7 @@ results appear in the section "Experiments" of the paper and in the appendix
 | `rebuttal/additional_checks.py` | Ordinary copying on (R,T) for the 50 trials of seed 20260101; latent-source calibration | `rebuttal/additional/` | `additional/` |
 | `rebuttal/unresolved_runtime.py` | Run time with 2 to 8 unresolved candidates | `rebuttal/unresolved_runtime.csv` | `unresolved_runtime.csv`; times depend on the machine |
 | `followup/run_existing.py` | Finite-sample C1 on the three point tasks; driving with ordinary copying as the fallback, 197/200 deployments at n=20,000; measurement noise | `followup/ci_point_*.csv`, `followup/driving_*.csv` | `followup/`, the same file names |
-| `followup/run_calibration.py` | Active calibration with a known target: 190, 200 and 200 correct out of 200 | `followup/calibration_*.csv` | `followup/`, the same file names |
+| `followup/run_calibration.py` | Active calibration with a known target. Two settings: 190/200, 200/200 and 200/200 exact selections at n=20, 100 and 1,000. Three settings at TV distance .05 and n=1,000: 171/200 effect-equivalent selections and 99/200 exact selections. | `followup/calibration_*.csv` | `followup/`, the same file names |
 | `followup/run_domains.py` | Incorrect graphs, larger discrete domains and discretized Gaussian data | `followup/misspecification_*.csv`, `followup/categorical_*.csv`, `followup/continuous_*.csv` | `followup/`, the same file names |
 | `followup/run_scalability.py` | Global diagnosis: 13.64 s mean at 12 nodes, time-outs at 15; local C1 rule: 96/100 at 50 nodes | `followup/scalability_*.csv` | `followup/`, the same file names; times depend on the machine |
 | `module2_empirical.py` | Point tasks at n=10,000: end-to-end accuracy .99, .98 and .96 | `point_task/module2_empirical.csv` | `point_task_aggregate.csv` |
@@ -477,7 +484,7 @@ record or a reported number.
 - `experiments/rebuttal/deployment_sensitivity.py` writes under
   `experiments/outputs/` by default.
 - `requirements-lock-py313.txt` and `tests/test_release_checks.py` are new,
-  and `requirements.txt` keeps NumPy below 2.5. The suite now has 57 tests.
+  and `requirements.txt` keeps NumPy below 2.5. That release had 57 tests.
 - References to the paper use the numbers of its final version: Theorem 14,
   Propositions 10 and 12, and Figure 4 in Section 5. Stored records keep the
   numbers they were written with.
