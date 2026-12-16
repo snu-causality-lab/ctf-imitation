@@ -1,5 +1,10 @@
 # Blinded driving target experiment
 
+This page restates the protocol that was fixed before the simulation runs.
+The original text, with the notes added at the public release, is kept
+unchanged in [blinded_driving_protocol_original.md](blinded_driving_protocol_original.md).
+Where the two differ, the original text is the prespecified protocol.
+
 ## Prespecified design
 
 Use the [eight-variable driving model](../module2_driving.py) with four
@@ -56,8 +61,10 @@ given (R,T) and install the selected X → W input. On every other trial,
 use behavior cloning on (R,T,V,P) without an override. This includes a
 singleton diagnosis of both edges. The experiment only supplies a
 value-selection and replay procedure for the X → W input. Add 0.5 to each
-action count in both replay and behavior-cloning policy rows. Add 0.5 to
-each outcome count in the conditional distributions used for C2 as well.
+action count in both replay and behavior-cloning policy rows. The code
+also adds 0.5 to each outcome count in the conditional distributions used
+for C2. This is an implementation detail: the original protocol states the
+pseudocount for the policy rows only.
 
 Score mean absolute reward gaps against the true target's expert
 population P(Y=1), overall and by true target at each sample size. Compare

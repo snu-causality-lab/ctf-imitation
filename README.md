@@ -1,4 +1,4 @@
-# Causal Imitation Learning under Realizable Counterfactual Actions
+# Causal Imitation Learning Under Realizable Counterfactual Actions
 
 Code and experiment records for the AAAI-27 paper by Yeahoon Kwon, Yesong
 Choe, and Sanghack Lee.
@@ -311,7 +311,7 @@ on replay deployments and the gap over all trials with BC on abstentions.
 ## Implementation
 
 - **Edge-level ctf-Rand** (`ctf_intervention`) — each modified edge receives
-  its own fixed input. Two channels from the same source can receive
+  its own fixed value. Two edges from the same source can receive
   different values.
 - **C1 edge-set diagnosis** (`diagnostic`) — interference-free single-edge
   tests give a fast path. For unresolved edges, the search compares the
@@ -323,7 +323,7 @@ on replay deployments and the gap over all trials with BC on abstentions.
   for each assignment. The estimator retains assignments that match the
   observed expert joint within tolerance. Without the optional
   `expert_feasible_regime(edges, values)` check, the retained set can include
-  settings the expert cannot execute.
+  values the expert cannot execute.
 - **Natural direct effect (NDE) bounds** (`partial_id_nde`) — the eight-state
   linear program uses the full observed P(X,W) for the bow component
   (X,W₀,W₁). It combines the bounds with the identified outcome conditional
@@ -505,7 +505,7 @@ with its archived status.
 
 ```bibtex
 @inproceedings{kwon2027causal,
-  title     = {Causal Imitation Learning under Realizable Counterfactual Actions},
+  title     = {Causal Imitation Learning Under Realizable Counterfactual Actions},
   author    = {Kwon, Yeahoon and Choe, Yesong and Lee, Sanghack},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
