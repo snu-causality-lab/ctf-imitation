@@ -14,11 +14,12 @@ For each target set, run 100 trials at each sample size, n=1,000 and
 n=20,000. Each trial draws n observations from the natural law and
 independently draws n from the expert regime, using multinomial counts.
 
-At each n, the master seed 20261202 determines the shuffled order of the
-400 target assignments. Each trial has a random stream keyed by the master
-seed, sample size, and shuffled trial index. All trials contribute to the
-results. The estimator receives the graph, candidate target sets, and sample
-counts. The generating target and injected value are available for scoring.
+The implementation shuffles the 400 target assignments at each n with
+`default_rng([20261202, n, 0])` and draws counts for zero-based trial
+`index` with `default_rng([20261202, n, index + 1])`. All trials contribute
+to the results. The estimator receives the graph, candidate target sets,
+and sample counts. The generating target and injected value are available
+for scoring.
 
 ## Target diagnosis
 
