@@ -86,8 +86,9 @@ injecting 2 produces exactly the same observed and reward laws. There are
 still receive actual X. This is value ambiguity within one SCM, not relabeling
 a hidden ground-truth answer as an estimated answer.
 
-Randomize physical candidate identifiers each trial. Select the smallest
-empirical full-observed-law TV, breaking exact empirical ties randomly.
+Randomize physical candidate identifiers each trial. Compute the minimum
+empirical full-observed-law TV and choose uniformly among candidates whose
+distance exceeds that minimum by less than 1e-12, including the minimizers.
 The selector has no reward or expert-value-label input. Record effect-equivalent
 selection separately from original-label recovery, population observed-law
 discrepancy, pre-policy and post-policy reward errors, and ties. The total
@@ -153,9 +154,11 @@ independences; coarse action representation and sparse bins can cause failures.
 (a) Unchanged global diagnose(): random fully observed binary DAG structures,
 6/8/10/12/15/20/30/50 nodes, indegree <=2, four declared candidate edges, three
 graph seeds each. True regime graph provides a population CI oracle; this is a
-structural/runtime benchmark, not finite-sample accuracy. Same 15-second limit
-per graph, including graph preprocessing and CI construction, excluding imports
-and input graph generation. Report actual graph-separation/data-CI calls,
+structural/runtime benchmark, not finite-sample accuracy. The 15-second
+timer starts just before diagnose(), after constructing the input and true
+regime graphs and setting up the oracle and counters. The timed call
+includes the candidate graph and signature work done by diagnose().
+Report actual graph-separation/data-CI calls,
 candidate signatures examined, status and elapsed time. The theoretical complete
 basis count is a separate field, NEVER substituted for performed CI tests.
 Timing runs are sequential; platform and versions are recorded. Timeouts are

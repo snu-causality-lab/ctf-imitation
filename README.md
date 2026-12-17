@@ -68,9 +68,9 @@ the comparison data.
 | [Ordinary copying and latent-source calibration](experiments/rebuttal/additional_checks.py) | Ordinary copying on (R,T) for the 50 trials at seed 20260101, plus calibration with a supplied target | `rebuttal/additional/` | [Records](rebuttal_results/additional/) |
 | [Active calibration](experiments/followup/run_calibration.py) | Two settings at n=20, 100, and 1,000 give 190/200, 200/200, and 200/200 exact selections. Three settings at n=1,000 and total variation distance .05 from the nearest non-equivalent setting give 171/200 effect-equivalent selections and 99/200 exact selections. | `followup/calibration_*.csv` | [Summary](rebuttal_results/followup/calibration_summary.csv) |
 | [Graph and domain sensitivity](experiments/followup/run_domains.py) | Incorrect graphs, larger discrete domains, and discretized Gaussian data | `followup/misspecification_*.csv`, `followup/categorical_*.csv`, `followup/continuous_*.csv` | [Misspecification](rebuttal_results/followup/misspecification_summary.csv), [categorical](rebuttal_results/followup/categorical_summary.csv), [continuous](rebuttal_results/followup/continuous_summary.csv) |
-| [Point tasks](experiments/module2_empirical.py) | At n=10,000, the end-to-end accuracies are .99, .98, and .96 | `point_task/module2_empirical.csv` | [Aggregate CSV](rebuttal_results/point_task_aggregate.csv) |
+| [Point tasks](experiments/module2_empirical.py) | At n=10,000, end-to-end accuracy is .99 for single-edge tele-operation, .98 for two-edge tele-operation, and .96 for NDE without a bow. | `point_task/module2_empirical.csv` | [Aggregate CSV](rebuttal_results/point_task_aggregate.csv) |
 | [Unresolved candidates](experiments/rebuttal/unresolved_runtime.py) | Runtime with 2 to 8 unresolved candidate edges | `rebuttal/unresolved_runtime.csv` | [Timing CSV](rebuttal_results/unresolved_runtime.csv) |
-| [Scalability](experiments/followup/run_scalability.py) | Global diagnosis averages 13.64 s at 12 nodes and times out at 15. Local C1 recovers 96/100 targets at 50 nodes. Timings depend on the machine. | `followup/scalability_*.csv` | [Global timings](rebuttal_results/followup/scalability_original.csv), [local trials](rebuttal_results/followup/scalability_local_trials.csv) |
+| [Scalability](experiments/followup/run_scalability.py) | In the archived runs, global diagnosis averages 13.64 s at 12 nodes and reaches the 15 s limit at 15 nodes. Local C1 recovers 96/100 targets at 50 nodes with n=20,000 and all directed edges as candidates. | `followup/scalability_*.csv` | [Global timings](rebuttal_results/followup/scalability_original.csv), [local trials](rebuttal_results/followup/scalability_local_trials.csv) |
 | [Blinded driving](experiments/rebuttal/blinded_driving.py) | Four prespecified target sets, with seed 20261202 | `blinded/blinded_driving_{trials,summary}.csv` | [Trials](rebuttal_results/blinded_driving_trials.csv), [summary](rebuttal_results/blinded_driving_summary.csv) |
 | [Deployment sensitivity](experiments/rebuttal/deployment_sensitivity.py) | Execution failures and changes in latent road-grip prevalence | `deployment_sensitivity.csv` | [Population results](rebuttal_results/deployment_sensitivity.csv) |
 
@@ -214,10 +214,11 @@ python experiments/followup/run_scalability.py
 `rebuttal_results/point_task_aggregate.csv` contains nine aggregate rows from
 a separate full run of the point tasks (three tasks, three sample sizes and
 100 trials per cell, including the 100-resample C2 bootstrap on eligible
-trials). The archived run uses the original estimator, parameters, and seeds, which
-are also used by the point-task command above. The separate CI-only check
-uses the same point-task seeds. The archive reports C1, C2, end-to-end
-accuracy, and reward summaries.
+trials). The point-task command above reproduces that setup with the default
+base seed 20260101. The separate CI-only experiment uses the same models
+and sample sizes with base seed 2026102701 and 200 trials per cell. The
+full-pipeline archive reports C1, C2, end-to-end accuracy, and reward
+summaries.
 
 ### Deployment sensitivity
 
@@ -287,20 +288,26 @@ candidate-wise regime-faithful class.  Without that assumption, it is the
 unique faithful CI explanation and may not exclude an unfaithful numerical
 alternative.
 
-Theorem 14 gives necessary R1/R2 conditions for identifiable exact-regime
-replay, sufficient R1/R2 conditions when no directed X-to-Y path remains,
-and joint sufficiency of R1/R2/R3 generally. It does not assert general R3
-necessity for prescribed finite domains, or R1/R2 necessity for reward-only
-imitation. A `c3_failure` is an unresolved sufficient construction, not a
-general impossibility certificate. The stored record
+Theorem 14 assumes that X is observed and that the true model and expert
+regime belong to the declared class. R1 and R2 are necessary for identifiable,
+graph-uniform exact-regime replay. Reward-only imitation can hold when
+these conditions fail. R1 and R2 suffice when the regime graph has no
+directed path from X to Y and the imitator can execute some policy in the
+allowed class. R1–R3 jointly suffice when the imitator can read the R3
+context before choosing X and deploy the copying policy of Proposition 12.
+The sufficiency statements allow a latent Y. The theorem leaves open
+general R3 necessity for prescribed finite domains. A `c3_failure` leaves
+policy existence open. The stored record
 `rebuttal_results/additional/theorem_scope.json` and the script that writes
 it call this theorem Theorem 15, its number in the reviewed version of the
 paper, which also claimed that R3 is necessary.
 
-Sample CI uses asymptotic G-squared tests and nominal Bonferroni thresholds,
-not a uniform finite-sample guarantee. Zero usable degrees of freedom raises
-`UntestableCIError`; all empirical callers abstain (unknown K, not empty K).
-Unobserved sample contexts are not claimed to have zero population support.
+Sample CI uses asymptotic G-squared tests and nominal Bonferroni thresholds.
+The reported finite-sample error rates describe the evaluated settings.
+The generic sample oracle raises `UntestableCIError` at zero usable degrees
+of freedom. The count-based experiment code records a missing p-value,
+which its global diagnosis uses to mark the candidate set as unknown.
+An empty sample context can have positive population probability.
 
 Driving tests recovery and replay. The expert reward falls within the
 range [.20363275904, .35536901504] attainable by ordinary X-policies.
@@ -358,12 +365,13 @@ checks that the device draws jointly assign positive probability to the
 requested inputs. The optional conflict-free callback handles additional
 caller-supplied constraints.
 
-If the joint device draw is independent of the unit's exogenous variables,
-retaining the units with the requested inputs reproduces the target regime
+If the joint device draw is independent of the unit's exogenous variables
+and the requested tuple has positive probability, retaining units whose
+draws on the selected edges equal that tuple reproduces the target regime
 distribution. The synthetic point fixtures use independent full-support
-devices. Enforcing the requested inputs on every incoming unit requires
-an additional declared capability. C1 analyzes the supplied feasible
-edge sets, or all candidate subsets if the caller supplies no restriction.
+devices. Enforcing the requested inputs on every incoming unit requires an
+additional declared capability. C1 analyzes the supplied feasible edge
+sets, or all candidate subsets if the caller supplies no restriction.
 
 Declare `feasible_regime` to check the imitator's ability to replay the
 recovered assignment. Once replay feasibility is confirmed, declare
@@ -374,7 +382,7 @@ recovered assignment. Once replay feasibility is confirmed, declare
 | `c1_no_candidate`, `c2_no_candidate` | No compatible candidate remains. |
 | `c1_ambiguous`, `c2_ambiguous` | More than one compatible candidate remains. |
 | `c1_unresolved` | A CI statement is undecided at the configured tolerances. |
-| `c2_unsupported` | A required natural parent row has no support, or a candidate remains unassessed. |
+| `c2_unsupported` | A candidate remains unassessed. For example, the edge g-formula needs a natural parent row whose probability is at or below the positivity tolerance (default `1e-12`). |
 | `c2_unresolved` | The custom C2 scorer supplied neither a selected value nor a candidate list. |
 | `imitator_feasibility_unchecked` | No `feasible_regime` check was provided. |
 | `imitator_infeasible` | The imitator cannot execute the recovered assignment under the declared capabilities. |
@@ -407,7 +415,8 @@ A → B edge. The default oracle leaves the statement undecided. A smaller
 The oracle compares the products for equality within both tolerances.
 The comparisons require accurate relative masses, with zero population
 masses represented as zero. Rounding noise in small masses can leave a
-CI statement undecided.
+CI statement undecided. In very rare conditioning strata, both products
+can underflow to zero and hide a dependence.
 
 C2 for fully observed Markovian graphs retains each assignment whose
 predicted joint differs from the observed expert joint by at most
@@ -426,12 +435,13 @@ models, for example 1e-9 in the driving experiment as stated in the paper.
 
 ### Random streams
 
-The finite-sample experiments draw their samples with NumPy's
+The discrete driving and other count-based experiments use NumPy's
 `Generator.multinomial`. In the release comparison, NumPy 2.0.2, 2.1.3,
-2.2.6, 2.3.5, and 2.4.6 agreed on a probe of 900 samples. NumPy 2.5.0 changed
-draws for some seeds, and 2.5.5 changed a small number of trial outcomes.
-Both locked environments reproduced the archived trial records. This is
-why `requirements.txt` keeps NumPy below 2.5.
+2.2.6, 2.3.5, and 2.4.6 agreed on a probe of 900 samples. Both locked
+environments reproduced the archived trial records, and some outcomes
+changed with NumPy 2.5.5. This is why `requirements.txt` keeps NumPy below
+2.5. NumPy 2.5.0 documents a correction that can change multinomial draws
+for a fixed seed. [NumPy 2.5.0 release notes](https://numpy.org/doc/stable/release/2.5.0-notes.html#corrections-to-the-btpe-binomial-sampler)
 
 With NumPy 2.5.5, 27 of the regenerated trials differ from the stored ones:
 6 of the 650 driving trials with base seeds 20260101 and 20261025, 13 of the
